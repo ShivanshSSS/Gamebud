@@ -1,5 +1,4 @@
-//first main file created, needed to initialize the discord bot and to listen to voice
-console.log("🚀 Script started! Loading dependencies...");
+console.log("Script started! Loading dependencies...");
 import 'dotenv/config';
 import { Readable, PassThrough } from 'stream';
 import { Client, GatewayIntentBits, Events } from 'discord.js';
@@ -49,7 +48,6 @@ client.on('messageCreate', async (message) => {
 
         message.reply(`Joined 🔊 ${voiceChannel.name}. Connecting to AI brain...`);
         
-        // Start processing the audio stream pipeline
         handleVoiceSession(connection, message.author.id);
     }
 });
@@ -61,10 +59,10 @@ async function handleVoiceSession(connection, targetUserId) {
 
     let aiOutputStream = null;
     
-    // 🚪 Voice Gate: Tracks whether the user is actively vocalizing
+    //  Voice Gate: Tracks whether the user is actively vocalizing
     let isUserSpeaking = false; 
 
-    // 🎙️ Vocal Entry: Lights up when Discord registers you speaking
+    //  Vocal Entry: Lights up when Discord registers you speaking
     connection.receiver.speaking.on('start', (speakingUserId) => {
         if (speakingUserId === targetUserId) {
             console.log("🗣️ [User Speaking] Voice gate opened. Streaming active microphone frames...");
@@ -79,7 +77,7 @@ async function handleVoiceSession(connection, targetUserId) {
         }
     });
 
-    // 🛑 Vocal Exit: Fires when you stop making sound
+    //  Vocal Exit: Fires when you stop making sound
     connection.receiver.speaking.on('end', (speakingUserId) => {
         if (speakingUserId === targetUserId) {
             console.log("📝 [Speech Paused] Voice gate sealed. Transmitting audioStreamEnd to cloud...");
@@ -126,7 +124,7 @@ async function handleVoiceSession(connection, targetUserId) {
             inputType: StreamType.Opus 
         }));
 
-        // Fire up our gated stream listener
+        // Fire up gated stream listener
         startPersistentAudioStream(connection, targetUserId, aiSocket, () => isUserSpeaking);
     });
 
@@ -215,7 +213,7 @@ function startPersistentAudioStream(connection, userId, aiSocket, getSpeakingSta
     userAudioStream.pipe(opusDecoder);
 
     opusDecoder.on('data', (pcmFrame) => {
-        // 🛡️ THE VOICE GATE GUARD: Drops chunks immediately if the user is silent
+        // Drops chunks immediately if the user is silent
         if (!getSpeakingState()) return;
         if (aiSocket.readyState !== WebSocket.OPEN) return;
 
